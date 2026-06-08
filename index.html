@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>WayPoint — Área de servicio en la A-4, Córdoba</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = { theme: { extend: { colors: { neutral: {
+    200:'#cfd3d8', 300:'#9aa1ab', 400:'#6e7682', 500:'#4d545e', 700:'#262b32', 900:'#15171a'
+  } } } } }
+</script>
+<style>
+:root{
+  --bg:#101216; --card:#1b1e24; --line:#2b3036;
+  --ink:#eef0f3; --ink-soft:#9aa1ab;
+  --amber:#f5a623; --amber2:#d6860a;
+  --azul:#38bdf8; --azul2:#0ea5e9;
+  --verde:#34d399;
+}
+*{font-family:'IBM Plex Sans',sans-serif}
+h1,h2,h3{font-family:'Unbounded',sans-serif;letter-spacing:-.02em}
+.mono{font-family:'IBM Plex Mono',monospace}
+body{background:var(--bg);color:var(--ink)}
+.glass{background:rgba(27,30,36,.7);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border:1px solid rgba(255,255,255,.06)}
+.amber{color:var(--amber)}
+.amber-bg{background:var(--amber)}
+.azul{color:var(--azul)}
+.btn-primary{background:var(--amber);color:#1a1306;font-weight:700;transition:all .2s;border-radius:10px;padding:14px 28px;border:none;cursor:pointer;box-shadow:0 10px 30px -10px rgba(245,166,35,.45)}
+.btn-primary:hover{background:#ffb84d;transform:translateY(-2px);box-shadow:0 14px 34px -8px rgba(245,166,35,.55)}
+.btn-ghost{border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:13px 27px;font-weight:600;transition:all .2s}
+.btn-ghost:hover{border-color:var(--azul);color:var(--azul)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;transition:all .3s}
+.card:hover{border-color:var(--amber);transform:translateY(-4px);box-shadow:0 18px 40px -18px rgba(245,166,35,.3)}
+.bento{display:grid;gap:1rem}
+@media(min-width:768px){.bento{grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(170px,auto)}
+  .bento .b-xl{grid-column:span 2;grid-row:span 2}
+  .bento .b-w{grid-column:span 2}
+  .bento .b-h{grid-row:span 2}}
+.bento-tile{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.6rem;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;transition:all .35s cubic-bezier(.2,.8,.2,1)}
+.bento-tile:hover{transform:translateY(-6px) scale(1.015);border-color:var(--amber);box-shadow:0 24px 50px -20px rgba(245,166,35,.32)}
+.bento-tile::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .35s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%), rgba(245,166,35,.16), transparent 60%)}
+.bento-tile:hover::before{opacity:1}
+.bento-emoji{font-size:2.2rem;margin-bottom:.6rem}
+.ticker-wrap{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#0c0e11}
+.ticker-track{display:flex;gap:3rem;white-space:nowrap;animation:tickerScroll 26s linear infinite;padding:.85rem 0}
+.ticker-track:hover{animation-play-state:paused}
+@keyframes tickerScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker-item{display:inline-flex;align-items:baseline;gap:.5rem;font-size:.95rem}
+.ticker-up{color:#f87171}.ticker-down{color:var(--verde)}
+.calc-input{background:#0c0e11;border:1px solid var(--line);border-radius:10px;padding:12px 16px;color:var(--ink);width:100%;font-family:'IBM Plex Mono',monospace}
+.calc-input:focus{outline:none;border-color:var(--azul)}
+.stamp{width:42px;height:42px;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.stamp.filled{background:var(--amber);color:#1a1306;box-shadow:0 6px 16px -4px rgba(245,166,35,.5)}
+.stamp.empty{border:2px dashed #3a4048;color:#3a4048}
+.bar-track{background:#262b32;border-radius:9999px;overflow:hidden;height:12px}
+.bar-fill{background:linear-gradient(90deg,var(--amber),var(--azul));height:100%;border-radius:9999px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:#2b3036;border-radius:8px}
+
+/* Kinetic headline: cada palabra entra con su propio retraso */
+.kinetic span{display:inline-block;opacity:0;transform:translateY(.5em) rotate(2deg);animation:kin .7s cubic-bezier(.2,.9,.25,1) forwards}
+@keyframes kin{to{opacity:1;transform:translateY(0) rotate(0)}}
+
+/* Líneas de carretera de fondo en el hero */
+.road{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;opacity:.5}
+.road i{position:absolute;height:3px;width:90px;border-radius:3px;background:linear-gradient(90deg, transparent, rgba(245,166,35,.55), transparent);animation:roadmove linear infinite}
+@keyframes roadmove{from{transform:translateX(-140px)}to{transform:translateX(110vw)}}
+</style>
+</head>
+<body class="antialiased">
+
+<!-- NAV -->
+<nav class="fixed top-0 inset-x-0 z-50 glass">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl amber-bg flex items-center justify-center font-black text-[#1a1306] text-base" style="font-family:'Unbounded',sans-serif">WP</div>
+      <span class="font-bold text-xl tracking-tight" style="font-family:'Unbounded',sans-serif">Way<span class="amber">Point</span></span>
+    </div>
+    <div class="hidden md:flex items-center gap-8 text-sm font-medium text-neutral-300">
+      <a href="#servicios" class="hover:text-[var(--amber)] transition">Servicios</a>
+      <a href="#calculadora" class="hover:text-[var(--amber)] transition">Calcula tu ruta</a>
+      <a href="#club" class="hover:text-[var(--amber)] transition">Club de Ruta</a>
+      <a href="#opiniones" class="hover:text-[var(--amber)] transition">Opiniones</a>
+    </div>
+    <a href="#calculadora" class="btn-primary text-sm">Planea tu parada ⛽</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="pt-40 pb-16 px-6 relative overflow-hidden">
+  <div class="absolute inset-0 -z-10" style="background:radial-gradient(circle at 16% 20%, rgba(245,166,35,.12), transparent 45%), radial-gradient(circle at 86% 70%, rgba(56,189,248,.12), transparent 50%);"></div>
+  <div class="road" id="road"></div>
+  <div class="max-w-5xl mx-auto text-center relative">
+    <span class="inline-block glass rounded-full px-4 py-1.5 text-xs font-semibold tracking-wide text-neutral-300 mb-6">📍 Salida 401, A-4 · abierto 24 horas · tienda, cafetería y taller rápido</span>
+    <h1 class="kinetic text-4xl md:text-6xl font-black leading-tight tracking-tight mb-6">
+      <span style="animation-delay:.05s">Tu</span> <span style="animation-delay:.13s">parada</span> <span style="animation-delay:.21s">en</span> <span style="animation-delay:.29s">la</span> <span style="animation-delay:.37s">A-4,</span><br/>
+      <span class="amber" style="animation-delay:.48s">resuelta</span> <span class="amber" style="animation-delay:.56s">en</span> <span class="amber" style="animation-delay:.64s">diez</span> <span class="amber" style="animation-delay:.72s">minutos</span>
+    </h1>
+    <p class="text-lg text-[var(--ink-soft)] max-w-2xl mx-auto mb-10">
+      Repostas, te tomas un café de verdad, revisas presión y niveles, y vuelves a la carretera — sin sorpresas en el precio y sin perder el tiempo. Mira el surtidor en directo y calcula cuánto te va a costar el resto del viaje antes de llegar.
+    </p>
+    <div class="flex flex-wrap justify-center gap-4">
+      <a href="#calculadora" class="btn-primary">Calcula tu ruta</a>
+      <a href="#servicios" class="btn-ghost">Ver todos los servicios</a>
+    </div>
+  </div>
+</header>
+
+<!-- TICKER DE PRECIOS EN VIVO -->
+<div class="ticker-wrap">
+  <div class="ticker-track mono" id="ticker"></div>
+</div>
+
+<!-- SERVICIOS — BENTO GRID -->
+<section id="servicios" class="py-20 px-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="text-center mb-12">
+      <span class="amber font-bold uppercase tracking-widest text-sm">Todo en una sola parada</span>
+      <h2 class="text-3xl md:text-5xl font-black mt-2">No es solo una gasolinera</h2>
+      <p class="text-[var(--ink-soft)] mt-3 max-w-xl mx-auto">Mientras repostas, hay tiempo de sobra para resolver media docena de cosas más. Pasa el cursor por cada bloque.</p>
+    </div>
+
+    <div class="bento" id="bento">
+      <div class="bento-tile b-xl" data-tilt>
+        <div class="bento-emoji">⛽</div>
+        <h3 class="font-bold text-xl mb-1" style="font-family:'Unbounded',sans-serif">Surtidores 24h, todas las calidades</h3>
+        <p class="text-[var(--ink-soft)] text-sm">Gasóleo A, Gasóleo Premium, Sin Plomo 95 y 98, AdBlue. Pago con tarjeta, app o flotas de empresa sin bajarte del coche.</p>
+      </div>
+      <div class="bento-tile" data-tilt>
+        <div class="bento-emoji">☕</div>
+        <h3 class="font-bold text-lg mb-1" style="font-family:'Unbounded',sans-serif">Cafetería de verdad</h3>
+        <p class="text-[var(--ink-soft)] text-sm">Café de tueste propio, bocadillos al momento y mesas para estirar las piernas.</p>
+      </div>
+      <div class="bento-tile" data-tilt>
+        <div class="bento-emoji">🔌</div>
+        <h3 class="font-bold text-lg mb-1" style="font-family:'Unbounded',sans-serif">Carga rápida eléctrica</h3>
+        <p class="text-[var(--ink-soft)] text-sm">6 puntos de carga rápida — de 20% a 80% mientras te tomas un café con calma.</p>
+      </div>
+      <div class="bento-tile b-h" data-tilt>
+        <div class="bento-emoji">🧰</div>
+        <h3 class="font-bold text-lg mb-1" style="font-family:'Unbounded',sans-serif">Taller rápido</h3>
+        <p class="text-[var(--ink-soft)] text-sm">Presión de neumáticos, niveles, escobillas y bombillas revisados en menos de lo que tarda el depósito en llenarse. Sin cita previa.</p>
+      </div>
+      <div class="bento-tile b-w" data-tilt>
+        <div class="bento-emoji">🛒</div>
+        <h3 class="font-bold text-lg mb-1" style="font-family:'Unbounded',sans-serif">Tienda de carretera, sin precios de aeropuerto</h3>
+        <p class="text-[var(--ink-soft)] text-sm">Bebidas, snacks, prensa, recambios básicos y todo lo que se te olvidó meter en la maleta — a precio de calle, no de "estás de paso".</p>
+      </div>
+      <div class="bento-tile" data-tilt>
+        <div class="bento-emoji">🚿</div>
+        <h3 class="font-bold text-lg mb-1" style="font-family:'Unbounded',sans-serif">Lavado en 8 minutos</h3>
+        <p class="text-[var(--ink-soft)] text-sm">Tres programas, secado incluido. Mientras tanto, tu café ya está listo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULADORA DE RUTA -->
+<section id="calculadora" class="py-20 px-6">
+  <div class="max-w-4xl mx-auto">
+    <div class="text-center mb-12">
+      <span class="azul font-bold uppercase tracking-widest text-sm">Antes de seguir camino</span>
+      <h2 class="text-3xl md:text-5xl font-black mt-2">Calcula cuánto te va a costar el resto del viaje</h2>
+      <p class="text-[var(--ink-soft)] mt-3 max-w-xl mx-auto">Mete los kilómetros que te quedan y el consumo medio de tu coche — te decimos cuánto vas a gastar y cuántos litros necesitas, con el precio de hoy en nuestros surtidores.</p>
+    </div>
+
+    <div class="card p-8 md:p-10">
+      <div class="grid sm:grid-cols-3 gap-5 mb-8">
+        <div>
+          <label class="text-xs uppercase tracking-widest font-bold text-[var(--ink-soft)] block mb-2">Kilómetros restantes</label>
+          <input type="number" id="calc-km" class="calc-input" placeholder="ej. 320" min="0">
+        </div>
+        <div>
+          <label class="text-xs uppercase tracking-widest font-bold text-[var(--ink-soft)] block mb-2">Consumo medio (L/100km)</label>
+          <input type="number" step="0.1" id="calc-consumo" class="calc-input" placeholder="ej. 6.5" min="0">
+        </div>
+        <div>
+          <label class="text-xs uppercase tracking-widest font-bold text-[var(--ink-soft)] block mb-2">Combustible</label>
+          <select id="calc-fuel" class="calc-input">
+            <option value="2.18">Gasóleo A — 2,18 €/L</option>
+            <option value="2.27">Gasóleo Premium — 2,27 €/L</option>
+            <option value="2.31">Sin Plomo 95 — 2,31 €/L</option>
+            <option value="2.46">Sin Plomo 98 — 2,46 €/L</option>
+          </select>
+        </div>
+      </div>
+      <button onclick="calcularRuta()" class="btn-primary w-full sm:w-auto">Calcular coste del trayecto</button>
+
+      <div id="calc-result" class="hidden mt-8 grid sm:grid-cols-3 gap-4">
+        <div class="glass rounded-xl p-5 text-center">
+          <p class="text-xs uppercase tracking-widest text-[var(--ink-soft)] mb-1">Litros estimados</p>
+          <p id="calc-litros" class="text-3xl font-black amber" style="font-family:'Unbounded',sans-serif">—</p>
+        </div>
+        <div class="glass rounded-xl p-5 text-center">
+          <p class="text-xs uppercase tracking-widest text-[var(--ink-soft)] mb-1">Coste estimado</p>
+          <p id="calc-coste" class="text-3xl font-black azul" style="font-family:'Unbounded',sans-serif">—</p>
+        </div>
+        <div class="glass rounded-xl p-5 text-center">
+          <p class="text-xs uppercase tracking-widest text-[var(--ink-soft)] mb-1">Paradas recomendadas</p>
+          <p id="calc-paradas" class="text-3xl font-black" style="font-family:'Unbounded',sans-serif">—</p>
+        </div>
+      </div>
+      <p id="calc-msg" class="hidden mt-5 text-sm text-[var(--ink-soft)]">💡 Si vas a repostar más de 40 litros, en WayPoint te llevas 4 céntimos de descuento por litro mostrando tu cartilla del Club de Ruta.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CLUB DE RUTA -->
+<section id="club" class="py-20 px-6">
+  <div class="max-w-4xl mx-auto">
+    <div class="text-center mb-12">
+      <span class="amber font-bold uppercase tracking-widest text-sm">Club de Ruta</span>
+      <h2 class="text-3xl md:text-5xl font-black mt-2">Cuanto más viajas, menos pagas</h2>
+      <p class="text-[var(--ink-soft)] mt-3 max-w-xl mx-auto">Cada repostaje de más de 30 litros suma un sello. Con 8 sellos, tu próximo café y bocadillo van por la casa — y mantenemos el descuento por litro activo todo el mes siguiente.</p>
+    </div>
+
+    <div class="card p-8 md:p-10">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div>
+          <p class="text-sm text-[var(--ink-soft)]">Cartilla de</p>
+          <p class="text-xl font-bold" style="font-family:'Unbounded',sans-serif">Marcos — socio desde marzo</p>
+        </div>
+        <span class="glass rounded-full px-4 py-1.5 text-xs font-semibold text-[var(--ink-soft)]">5 / 8 repostajes</span>
+      </div>
+      <div class="grid grid-cols-4 sm:grid-cols-8 gap-3 mb-8">
+        <div class="stamp filled">⛽</div>
+        <div class="stamp filled">⛽</div>
+        <div class="stamp filled">⛽</div>
+        <div class="stamp filled">⛽</div>
+        <div class="stamp filled">⛽</div>
+        <div class="stamp empty">+</div>
+        <div class="stamp empty">+</div>
+        <div class="stamp empty">+</div>
+      </div>
+      <div class="bar-track mb-3"><div id="club-bar" class="bar-fill" style="width:0%"></div></div>
+      <div class="flex items-center justify-between text-sm text-[var(--ink-soft)] mb-6">
+        <span>Progreso del club</span><span id="club-pct" class="font-bold">0%</span>
+      </div>
+      <div class="glass rounded-2xl px-6 py-4 text-center">
+        <p class="font-bold text-lg">Te faltan 3 repostajes para tu café y bocadillo gratis ☕🥖</p>
+        <p class="text-[var(--ink-soft)] text-sm mt-1">Apúntate en cualquier surtidor o en la app — sumamos el sello al pagar, sin esperas ni códigos que buscar.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OPINIONES -->
+<section id="opiniones" class="py-20 px-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="text-center mb-12">
+      <span class="azul font-bold uppercase tracking-widest text-sm">Lo que dicen los que pasan por aquí</span>
+      <h2 class="text-3xl md:text-5xl font-black mt-2">Reseñas de gente que solo quería seguir su camino</h2>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-14">
+      <div class="card p-6 text-center"><p class="text-3xl font-black amber mb-1" style="font-family:'Unbounded',sans-serif">4.7 ★</p><p class="text-sm text-[var(--ink-soft)]">valoración media en Google</p></div>
+      <div class="card p-6 text-center"><p class="text-3xl font-black amber mb-1" style="font-family:'Unbounded',sans-serif">24h</p><p class="text-sm text-[var(--ink-soft)]">abiertos todos los días del año</p></div>
+      <div class="card p-6 text-center"><p class="text-3xl font-black amber mb-1" style="font-family:'Unbounded',sans-serif">6</p><p class="text-sm text-[var(--ink-soft)]">puntos de carga eléctrica rápida</p></div>
+      <div class="card p-6 text-center"><p class="text-3xl font-black amber mb-1" style="font-family:'Unbounded',sans-serif">~9 min</p><p class="text-sm text-[var(--ink-soft)]">tiempo medio de parada completa</p></div>
+    </div>
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="card p-6">
+        <p class="text-[var(--ink)] mb-4">"Paré para repostar y acabé revisando los neumáticos gratis mientras me tomaba un café que estaba mejor que el de algunas cafeterías de pueblo. Diez minutos bien aprovechados."</p>
+        <p class="font-semibold text-sm" style="font-family:'Unbounded',sans-serif">— Raúl P. <span class="text-[var(--ink-soft)] font-normal not-italic">· transportista, ruta Madrid-Málaga</span></p>
+      </div>
+      <div class="card p-6">
+        <p class="text-[var(--ink)] mb-4">"La calculadora de ruta me dijo justo cuántos litros necesitaba para llegar a Sevilla sin tener que volver a parar. Detalle pequeño, pero se agradece muchísimo en un viaje largo."</p>
+        <p class="font-semibold text-sm" style="font-family:'Unbounded',sans-serif">— Carmen L. <span class="text-[var(--ink-soft)] font-normal not-italic">· vecina de Córdoba capital</span></p>
+      </div>
+      <div class="card p-6">
+        <p class="text-[var(--ink)] mb-4">"Cargo el coche eléctrico mientras desayuno y cuando termino ya tengo más del 80%. Y con el Club de Ruta, el café ya me está saliendo gratis cada dos semanas."</p>
+        <p class="font-semibold text-sm" style="font-family:'Unbounded',sans-serif">— Iván S. <span class="text-[var(--ink-soft)] font-normal not-italic">· conductor de coche eléctrico</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="py-20 px-6">
+  <div class="max-w-4xl mx-auto card p-12 text-center relative overflow-hidden">
+    <div class="absolute inset-0 -z-10" style="background:radial-gradient(circle at 24% 30%, rgba(245,166,35,.12), transparent 55%), radial-gradient(circle at 78% 74%, rgba(56,189,248,.12), transparent 55%);"></div>
+    <h2 class="text-3xl md:text-5xl font-black mb-4">¿Te queda ruta por delante?</h2>
+    <p class="text-[var(--ink-soft)] max-w-xl mx-auto mb-8">Salida 401 de la A-4. Entra, llena el depósito, estira las piernas, y sigue camino sabiendo exactamente cuánto te va a costar lo que te queda.</p>
+    <div class="flex flex-wrap justify-center gap-4">
+      <a href="#calculadora" class="btn-primary">Calcula tu ruta</a>
+      <a href="#club" class="btn-ghost">Unirme al Club de Ruta</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="py-10 px-6 border-t border-neutral-700">
+  <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-[var(--ink-soft)]">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg amber-bg flex items-center justify-center font-black text-[#1a1306] text-xs" style="font-family:'Unbounded',sans-serif">WP</div>
+      <span class="font-semibold text-[var(--ink)]" style="font-family:'Unbounded',sans-serif">WayPoint</span> — área de servicio · Salida 401, A-4, Córdoba
+    </div>
+    <p>Abierto 24 horas, todos los días del año</p>
+    <p>© 2026 WayPoint. Tu parada, sin perder el ritmo del viaje.</p>
+  </div>
+</footer>
+
+<script>
+// ---------- LÍNEAS DE CARRETERA DE FONDO ----------
+(() => {
+  const wrap = document.getElementById('road');
+  for (let i = 0; i < 7; i++){
+    const el = document.createElement('i');
+    el.style.top = (8 + Math.random() * 80) + '%';
+    el.style.animationDuration = (3.5 + Math.random() * 4) + 's';
+    el.style.animationDelay = (-Math.random() * 8) + 's';
+    el.style.opacity = (0.25 + Math.random() * 0.4).toFixed(2);
+    wrap.appendChild(el);
+  }
+})();
+
+// ---------- TICKER DE PRECIOS EN VIVO (simulado, realista) ----------
+(() => {
+  const fuels = [
+    { name: 'Gasóleo A', base: 2.18 },
+    { name: 'Gasóleo Premium', base: 2.27 },
+    { name: 'Sin Plomo 95', base: 2.31 },
+    { name: 'Sin Plomo 98', base: 2.46 },
+    { name: 'AdBlue', base: 0.89 },
+    { name: 'Carga eléctrica rápida', base: 0.42, unit: '€/kWh' },
+  ];
+  const track = document.getElementById('ticker');
+
+  function buildItems(){
+    return fuels.map(f => {
+      const drift = (Math.random() - 0.5) * 0.06;
+      const price = (f.base + drift);
+      const up = drift >= 0;
+      const arrow = up ? '▲' : '▼';
+      const cls = up ? 'ticker-up' : 'ticker-down';
+      const unit = f.unit || '€/L';
+      return `<span class="ticker-item"><span class="text-neutral-300 font-semibold">${f.name}</span>
+        <span class="font-bold">${price.toFixed(3)} ${unit}</span>
+        <span class="${cls}">${arrow} ${Math.abs(drift*100).toFixed(1)}c</span></span>`;
+    }).join('<span class="text-neutral-700">•</span>');
+  }
+
+  function render(){
+    const html = buildItems();
+    track.innerHTML = html + '<span class="text-neutral-700 mx-6">•</span>' + html;
+  }
+  render();
+  setInterval(render, 14000);
+})();
+
+// ---------- TILT 3D POR CURSOR EN EL BENTO ----------
+(() => {
+  document.querySelectorAll('[data-tilt]').forEach(tile => {
+    tile.addEventListener('mousemove', e => {
+      const r = tile.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      const px = (x / r.width) * 100, py = (y / r.height) * 100;
+      const rx = ((y / r.height) - 0.5) * -8;
+      const ry = ((x / r.width) - 0.5) * 8;
+      tile.style.setProperty('--mx', px + '%');
+      tile.style.setProperty('--my', py + '%');
+      tile.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+    });
+    tile.addEventListener('mouseleave', () => { tile.style.transform = ''; });
+  });
+})();
+
+// ---------- CALCULADORA DE RUTA ----------
+function calcularRuta(){
+  const km = parseFloat(document.getElementById('calc-km').value);
+  const consumo = parseFloat(document.getElementById('calc-consumo').value);
+  const precio = parseFloat(document.getElementById('calc-fuel').value);
+  if (!km || !consumo || km <= 0 || consumo <= 0) return;
+
+  const litros = (km / 100) * consumo;
+  const coste = litros * precio;
+  const paradas = litros > 55 ? Math.ceil(litros / 55) - 1 : 0;
+
+  document.getElementById('calc-litros').textContent = litros.toFixed(1) + ' L';
+  document.getElementById('calc-coste').textContent = coste.toFixed(2) + ' €';
+  document.getElementById('calc-paradas').textContent = paradas === 0 ? 'Ninguna' : paradas;
+
+  const result = document.getElementById('calc-result');
+  result.classList.remove('hidden');
+  document.getElementById('calc-msg').classList.toggle('hidden', litros < 40);
+}
+
+// ---------- CARTILLA DEL CLUB DE RUTA ----------
+window.addEventListener('DOMContentLoaded', () => {
+  requestAnimationFrame(() => {
+    document.getElementById('club-bar').style.width = '62%';
+    document.getElementById('club-pct').textContent = '62%';
+  });
+});
+</script>
+
+</body>
+</html>
